@@ -65,7 +65,7 @@ fn json_unescape(s: &str) -> String {
 }
 
 /// Extract a string field value from a flat JSON object (best effort).
-fn json_string_field<'a>(json: &'a str, field: &str) -> Option<String> {
+fn json_string_field(json: &str, field: &str) -> Option<String> {
     let needle = format!("\"{field}\"");
     let start = json.find(&needle)? + needle.len();
     let rest = json[start..].trim_start().strip_prefix(':')?.trim_start();
@@ -279,13 +279,8 @@ fn report_csv(path: &Path) {
         }
     };
     let mut lines = text.lines().filter(|l| !l.trim().is_empty());
-    let header: Vec<String> = lines
-        .next()
-        .map(|h| h.split(',').map(|c| c.trim().to_string()).collect())
-        .unwrap_or_default();
-    let rows: Vec<Vec<String>> = lines
-        .map(|l| l.split(',').map(|c| c.trim().to_string()).collect())
-        .collect();
+    let header: Vec<String> = lines.next().map(parse_csv_line).unwrap_or_default();
+    let rows: Vec<Vec<String>> = lines.map(parse_csv_line).collect();
 
     let mut md = format!(
         "# 📊 Sathi report — {}\n\nRows: {}\n\n| {} |\n|{}|\n",
@@ -321,6 +316,30 @@ fn report_csv(path: &Path) {
     }
 }
 
+/// Parse one CSV line, honouring "quoted, fields" and "" escapes.
+fn parse_csv_line(line: &str) -> Vec<String> {
+    let mut fields = Vec::new();
+    let mut current = String::new();
+    let mut in_quotes = false;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '"' if in_quotes && chars.peek() == Some(&'"') => {
+                current.push('"');
+                chars.next();
+            }
+            '"' => in_quotes = !in_quotes,
+            ',' if !in_quotes => {
+                fields.push(current.trim().to_string());
+                current = String::new();
+            }
+            _ => current.push(c),
+        }
+    }
+    fields.push(current.trim().to_string());
+    fields
+}
+
 fn approve(question: &str) -> bool {
     print!("🔐 {question} [y/N] ");
     io::stdout().flush().ok();
@@ -350,7 +369,8 @@ fn search_files(root: &Path, needle: &str) {
             for entry in entries.flatten() {
                 let path = entry.path();
                 let name = entry.file_name().to_string_lossy().to_lowercase();
-                if path.is_dir() {
+                let is_symlink = entry.file_type().map(|f| f.is_symlink()).unwrap_or(false);
+                if path.is_dir() && !is_symlink {
                     if !matches!(name.as_str(), ".git" | "node_modules" | "target") {
                         walk(&path, needle, hits);
                     }
@@ -515,7 +535,7 @@ fn main() {
             let mut mem = load_memory();
             match rest.first().map(|s| s.as_str()) {
                 Some("add") => {
-                    let amount = rest.get(1).and_then(|v| v.parse::<f64>().ok());
+                    let amount = rest.get(1).and_then(|v| v.parse::<f64>().ok()).filter(|a| a.is_finite() && *a >= 0.0);
                     let label = rest[2.min(rest.len())..].join(" ");
                     match amount {
                         Some(amount) => {
@@ -575,6 +595,15 @@ mod tests {
             json_string_field(&json[at..], "content").unwrap(),
             "Hello\nworld"
         );
+    }
+
+    #[test]
+    fn csv_quoted_fields() {
+        assert_eq!(
+            parse_csv_line(r#"rice,"1,000",600"#),
+            vec!["rice", "1,000", "600"]
+        );
+        assert_eq!(parse_csv_line("a,b,c"), vec!["a", "b", "c"]);
     }
 
     #[test]
