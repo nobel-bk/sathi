@@ -1,0 +1,14 @@
+[package]
+name = "sathi"
+version = "0.1.0"
+edition = "2021"
+description = "Sathi — an open-source local AI assistant in Rust. Chat with a local Ollama model, manage notes, tasks and expenses, generate reports, and run commands only with your approval. Your data never leaves your computer."
+license = "MIT"
+authors = ["Nobel Chandra Deb"]
+keywords = ["ai", "assistant", "ollama", "local-ai", "automation", "agent"]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
