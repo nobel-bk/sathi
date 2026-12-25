@@ -1,44 +1,133 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Sathi — Your local AI assistant 🦀</title>
-<meta name="description" content="Sathi is a Rust CLI that detects your stack, prepares .env, installs dependencies and starts the dev server — one command for Node, Rust, Laravel, PHP, Python and Go."/>
+<title>Sathi — Your local AI assistant</title>
 <style>
-:root{--bg:#050816;--card:#0d1226;--text:#f1f5f9;--muted:#94a3b8;--red:#ff2e4d;--orange:#ff7a59;--blue:#38bdf8;--border:#1e2a4a}
+:root{--bg:#050816;--panel:#0d1226;--panel2:#121a38;--text:#f1f5f9;--muted:#94a3b8;--red:#ff2e4d;--orange:#ff7a59;--blue:#38bdf8;--green:#34d399;--border:#1e2a4a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(700px 420px at 85% -5%,rgba(255,46,77,.28),transparent 60%),radial-gradient(700px 460px at 5% 105%,rgba(56,189,248,.22),transparent 60%),var(--bg);color:var(--text);min-height:100vh;padding:36px 16px 48px}
-.wrap{max-width:860px;margin:0 auto;text-align:center}
-.logo{font-size:56px}
-h1{font-size:clamp(40px,8vw,62px);font-weight:800;background:linear-gradient(90deg,#fff,#fda4af 45%,#fff 55%,#7dd3fc);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:s 4s linear infinite}
-@keyframes s{to{background-position:-200% 0}}
-.tag{color:var(--muted);font-size:18px;margin:8px 0 22px}
-.term{background:#0a0f22;border:1px solid var(--border);border-radius:16px;text-align:left;padding:20px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.75;overflow-x:auto;box-shadow:0 18px 40px rgba(0,0,0,.4)}
-.term .cmd{color:#7dd3fc}.term .ok{color:#34d399}.term .warn{color:#fbbf24}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:22px 0}
-.feat{background:linear-gradient(180deg,#121a38,var(--card));border:1px solid var(--border);border-radius:16px;padding:18px;text-align:left}
-.feat b{display:block;margin-bottom:6px}.feat p{color:var(--muted);font-size:14px;line-height:1.55}
-.install{background:#0a0f22;border:1px solid var(--border);border-radius:14px;padding:16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-x:auto;white-space:nowrap}
-.btn{display:inline-block;margin:20px 6px 0;padding:14px 26px;border-radius:14px;text-decoration:none;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--red),var(--orange))}
-.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--border)}
-footer{color:var(--muted);margin-top:36px;font-size:14px;line-height:1.9}footer a{color:var(--blue);text-decoration:none}
-</style></head><body><div class="wrap">
-<div class="logo">🤖</div><h1>Sathi</h1>
-<p class="tag">Your <b>local AI assistant</b>. Built with Rust 🦀 · your data never leaves your computer</p>
-<div class="term">
-<span class="cmd">$ sathi chat</span><br/>
-🤖 Sathi — your local assistant. Type 'exit' to quit.<br/><br/>
-You: what are my tasks today?<br/>
-🤖 Sathi: You have 2 open tasks — call donor Rahim, and the<br/>
-&nbsp;&nbsp;Roktobindu camp is on Friday. Expenses so far: 1,700.<br/><br/>
-<span class="cmd">$ sathi report sales.csv</span><br/>
-<span class="ok">📊 Report written to sales.report.md — price total 1,500</span>
-</div>
-<div class="grid">
-<div class="feat"><b>🧠 Local AI brain</b><p>Ollama model on your own computer. No cloud, no subscription, works offline.</p></div>
-<div class="feat"><b>📝 Memory</b><p>Notes, tasks and expenses it remembers — in a plain file you own.</p></div>
-<div class="feat"><b>📊 Business reports</b><p>CSV in, clean report with totals out. For shops and offices.</p></div>
-<div class="feat"><b>🔐 Approval first</b><p>Commands run only when you say yes. Your computer, your rules.</p></div>
-</div>
+body{font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(700px 420px at 85% -5%,rgba(255,46,77,.25),transparent 60%),radial-gradient(700px 460px at 5% 105%,rgba(56,189,248,.2),transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+.app{display:grid;grid-template-columns:320px 1fr;min-height:100vh}
+@media(max-width:820px){.app{grid-template-columns:1fr}.side{display:none}.side.open{display:block;position:fixed;inset:0;z-index:20}}
+.side{background:rgba(13,18,38,.92);border-right:1px solid var(--border);padding:20px;overflow-y:auto}
+.logo{font-size:30px;font-weight:800}.logo span{background:linear-gradient(90deg,#fda4af,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:13px;margin:4px 0 18px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:15px;margin-bottom:10px}
+.row{display:flex;gap:8px}
+input,select{flex:1;min-width:0;background:#0a0f22;border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font-size:14px;outline:none}
+input:focus{border-color:var(--blue)}
+button{background:linear-gradient(90deg,var(--red),var(--orange));border:0;color:#fff;font-weight:700;border-radius:10px;padding:10px 14px;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.06);border:1px solid var(--border)}
+ul{list-style:none;margin-top:10px}li{padding:8px 10px;background:rgba(255,255,255,.04);border-radius:10px;margin-bottom:6px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+li.done{opacity:.55;text-decoration:line-through}
+li button{padding:2px 8px;font-size:12px}
+.total{color:var(--green);font-weight:800;margin-top:8px}
+.main{display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:rgba(13,18,38,.7)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.top small{color:var(--muted)}
+.chat{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;max-width:860px;width:100%;margin:0 auto}
+.msg{max-width:82%;padding:13px 16px;border-radius:18px;line-height:1.6;font-size:15px;white-space:pre-wrap}
+.msg.bot{background:var(--panel2);border:1px solid var(--border);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.me{background:linear-gradient(90deg,var(--red),var(--orange));border-bottom-right-radius:6px;align-self:flex-end}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px;max-width:860px;width:100%;margin:0 auto}
+.chip{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+.composer{display:flex;gap:10px;padding:16px 22px 22px;max-width:860px;width:100%;margin:0 auto}
+.composer input{padding:14px 16px;border-radius:14px;font-size:15px}
+.composer button{padding:14px 22px;border-radius:14px}
+.menu{display:none}@media(max-width:820px){.menu{display:block}}
+table{border-collapse:collapse;margin-top:8px;font-size:13px}td,th{border:1px solid var(--border);padding:6px 10px}
+</style></head><body>
+<div class="app">
+<aside class="side" id="side">
+<div class="logo">🤖 <span>Sathi</span></div>
+<p class="sub">Your local AI assistant · data stays in this browser</p>
 
+<div class="card"><h3>📝 Notes</h3>
+<div class="row"><input id="noteInput" placeholder="Remember something…"/><button onclick="addNote()">Add</button></div>
+<ul id="notes"></ul></div>
 
-</div></body></html>
+<div class="card"><h3>✅ Tasks</h3>
+<div class="row"><input id="taskInput" placeholder="Add a to-do…"/><button onclick="addTask()">Add</button></div>
+<ul id="tasks"></ul></div>
+
+<div class="card"><h3>💸 Expenses</h3>
+<div class="row"><input id="expAmount" type="number" placeholder="500" style="max-width:90px"/><input id="expLabel" placeholder="lunch"/><button onclick="addExpense()">Add</button></div>
+<ul id="expenses"></ul><div class="total" id="expTotal"></div></div>
+
+<div class="card"><h3>📊 CSV Report</h3>
+<input type="file" id="csvFile" accept=".csv" style="width:100%"/>
+<div id="reportOut" style="margin-top:10px;font-size:14px;color:var(--muted)">Upload a CSV, get totals instantly.</div></div>
+
+<div class="card"><h3>🧠 AI Brain (Ollama)</h3>
+<div class="row"><input id="model" value="qwen2.5:7b"/><button class="ghost" onclick="checkOllama()">Check</button></div>
+<p id="ollamaStatus" style="color:var(--muted);font-size:13px;margin-top:8px">Offline tools work now. Connect Ollama on your computer for full AI chat.</p></div>
+</aside>
+
+<main class="main">
+<div class="top"><button class="ghost menu" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+<div class="dot"></div><div><b>Sathi</b><br/><small id="status">online · offline tools ready</small></div></div>
+<div class="chat" id="chat"></div>
+<div class="chips">
+<button class="chip" onclick="quick('what are my tasks?')">✅ My tasks</button>
+<button class="chip" onclick="quick('show my expenses')">💸 My expenses</button>
+<button class="chip" onclick="quick('show my notes')">📝 My notes</button>
+<button class="chip" onclick="quick('help')">❓ What can you do?</button>
+</div>
+<div class="composer"><input id="input" placeholder="Ask Sathi anything…" onkeydown="if(event.key==='Enter')send()"/><button onclick="send()">Send</button></div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let db=JSON.parse(localStorage.getItem('sathi')||'{"notes":[],"tasks":[],"expenses":[]}');
+if(!db.notes.length&&!db.tasks.length){db={notes:["Roktobindu camp Friday"],tasks:[{t:"Call donor Rahim",done:false},{t:"Post Rust Day 2 video",done:false}],expenses:[{a:500,l:"lunch"},{a:1200,l:"transport"}]};save()}
+function save(){localStorage.setItem('sathi',JSON.stringify(db));render()}
+function render(){
+ $('notes').innerHTML=db.notes.map((n,i)=>`<li><span>📝 ${esc(n)}</span><button class="ghost" onclick="del('notes',${i})">✕</button></li>`).join('');
+ $('tasks').innerHTML=db.tasks.map((t,i)=>`<li class="${t.done?'done':''}"><span>${t.done?'☑️':'⬜'} ${esc(t.t)}</span><button class="ghost" onclick="toggleTask(${i})">${t.done?'↩':'✓'}</button></li>`).join('');
+ $('expenses').innerHTML=db.expenses.map((e,i)=>`<li><span>💸 ${e.a} — ${esc(e.l)}</span><button class="ghost" onclick="del('expenses',${i})">✕</button></li>`).join('');
+ $('expTotal').textContent='🧾 Total: '+db.expenses.reduce((s,e)=>s+ +e.a,0).toLocaleString();
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function del(k,i){db[k].splice(i,1);save()}
+function toggleTask(i){db.tasks[i].done=!db.tasks[i].done;save()}
+function addNote(){const v=$('noteInput').value.trim();if(!v)return;db.notes.push(v);$('noteInput').value='';save();bot('📝 Noted. I will remember: '+v)}
+function addTask(){const v=$('taskInput').value.trim();if(!v)return;db.tasks.push({t:v,done:false});$('taskInput').value='';save();bot('⬜ Task added: '+v)}
+function addExpense(){const a=parseFloat($('expAmount').value),l=$('expLabel').value.trim()||'expense';if(!(a>=0))return;db.expenses.push({a,l});$('expAmount').value='';$('expLabel').value='';save();bot(`💸 Saved ${a} for ${l}. Total now ${db.expenses.reduce((s,e)=>s+ +e.a,0).toLocaleString()}.`)}
+function msg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
+function bot(t){msg(t,'bot')}
+function quick(t){$('input').value=t;send()}
+async function send(){
+ const v=$('input').value.trim();if(!v)return;$('input').value='';msg(v,'me');
+ const low=v.toLowerCase();
+ if(low.includes('task'))return bot(db.tasks.length?db.tasks.map((t,i)=>`${t.done?'☑️':'⬜'} ${i+1}. ${t.t}`).join('\n'):'✅ No tasks yet. Add one on the left.');
+ if(low.includes('expense')||low.includes('খরচ'))return bot(db.expenses.map(e=>`💸 ${e.a} — ${e.l}`).join('\n')+`\n🧾 Total: ${db.expenses.reduce((s,e)=>s+ +e.a,0).toLocaleString()}`);
+ if(low.includes('note'))return bot(db.notes.map((n,i)=>`📝 ${i+1}. ${n}`).join('\n')||'📝 No notes yet.');
+ if(low==='help'||low.includes('what can you'))return bot('I can:\n📝 Remember notes\n✅ Manage tasks\n💸 Track expenses\n📊 Make CSV reports\n🧠 Chat with a local Ollama model\n\nTry the panels on the left — everything works right here.');
+ const thinking=bot('🤖 Thinking…');
+ try{
+   const r=await fetch('http://127.0.0.1:11434/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value,stream:false,messages:[{role:'system',content:'You are Sathi, a friendly local AI assistant. User notes: '+db.notes.join('; ')+'. Open tasks: '+db.tasks.filter(t=>!t.done).map(t=>t.t).join('; ')},{role:'user',content:v}]})});
+   const j=await r.json();thinking.textContent='🤖 '+(j.message?.content||'No reply from model.');
+ }catch(e){thinking.textContent='🤖 I am in offline mode right now (Ollama not connected), but notes, tasks, expenses and reports all work. Install Ollama on your computer and press Check to unlock full AI chat.'}
+}
+async function checkOllama(){
+ $('ollamaStatus').textContent='Checking 127.0.0.1:11434…';
+ try{const r=await fetch('http://127.0.0.1:11434/api/tags');const j=await r.json();
+  $('ollamaStatus').textContent='✅ Ollama connected. Models: '+(j.models||[]).map(m=>m.name).join(', ');
+  $('status').textContent='online · Ollama brain connected';
+ }catch(e){$('ollamaStatus').textContent='⚠️ Ollama not reachable. Install it, run: ollama pull '+$('model').value+' — then check again.'}
+}
+$('csvFile').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;f.text().then(text=>{
+  const lines=text.trim().split(/\r?\n/).map(l=>l.split(',').map(c=>c.trim()));
+  const head=lines[0],rows=lines.slice(1);
+  let html=`<b>${esc(f.name)}</b> · ${rows.length} rows<table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`;
+  rows.slice(0,8).forEach(r=>html+=`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`);
+  html+='</table>';
+  head.forEach((h,i)=>{let s=0,n=0;rows.forEach(r=>{const v=parseFloat(r[i]);if(!isNaN(v)){s+=v;n++}});if(n)html+=`<div>🧾 <b>${esc(h)}</b> total: ${s.toLocaleString()}</div>`});
+  $('reportOut').innerHTML=html;bot(`📊 Report ready for ${f.name}: ${rows.length} rows. Totals are in the left panel.`);
+ });
+});
+render();
+bot('Hello! I am Sathi 🤖 Your local AI assistant.\n\nEverything on the left works right now — add a note, a task, an expense, or upload a CSV. Ask me about your tasks or expenses below.');
+</script></body></html>

@@ -10,7 +10,9 @@
 
 **Your data never leaves your computer.**
 
-**🌐 Live demo page: [sathi-theta-steel.vercel.app](https://sathi-theta-steel.vercel.app/)**
+**🌐 Live demo: [sathi-theta-steel.vercel.app](https://sathi-theta-steel.vercel.app/)**
+
+![Sathi UI](docs/screenshot.png)
 
 </div>
 
